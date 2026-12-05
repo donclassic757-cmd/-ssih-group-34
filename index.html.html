@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSIH Group 34 — Social Science Information Hub</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+       ===================================================================== */
+    :root {
+      --green-deep: #14532D;
+      --green-mid: #166534;
+      --teal-dark: #0F766E;
+      --teal-main: #0D9488;
+      --teal-light: #CCFBF1;
+      --teal-soft: #F0FDFA;
+      --slate-900: #0F172A;
+      --slate-800: #1E293B;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-300: #CBD5E1;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --canvas: #F8FAFC;
+      --white: #FFFFFF;
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --amber-border: #FDE68A;
+      --sky-bg: #E0F2FE;
+      --sky-text: #075985;
+      --sky-border: #BAE6FD;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--canvas);
+      color: var(--slate-900);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 24px; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       1. TOP UTILITY BAR (Role Switcher, Department Filter, Notifications)
+       ===================================================================== */
+    .topbar {
+      background-color: #0D3B20;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .faculty-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: #BBF7D0;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+    }
+
+    .dept-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .dept-select {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius-md);
+      padding: 6px 30px 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      appearance: none;
+      max-width: 240px;
+    }
+
+    .dept-select option {
+      color: var(--slate-900);
+      background: var(--white);
+    }
+
+    .dept-select-arrow {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      font-size: 11px;
+      color: #DCFCE7;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    /* Role Switcher */
+    .role-switch {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: #DCFCE7;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .role-btn.active {
+      background: var(--white);
+      color: var(--green-deep);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Notification Bell */
+    .notif-wrap {
+      position: relative;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--white);
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .notif-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #F59E0B;
+      color: #1E1B18;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0D3B20;
+    }
+
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 330px;
+      max-width: calc(100vw - 32px);
+      background: var(--white);
+      color: var(--slate-900);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--slate-200);
+      overflow: hidden;
+      z-index: 60;
+    }
+
+    .notif-header {
+      padding: 12px 16px;
+      background: var(--slate-100);
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .notif-header h3 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .notif-clear-btn {
+      background: none;
+      border: none;
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .notif-list {
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      width: 100%;
+      text-align: left;
+      background: var(--white);
+      border: none;
+      border-bottom: 1px solid var(--slate-100);
+      padding: 12px 16px;
+      display: block;
+      transition: background 0.15s ease;
+    }
+
+    .notif-item:hover {
+      background: var(--slate-50);
+    }
+
+    .notif-item.unread {
+      background: #F0FDF4;
+    }
+
+    .notif-item-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-mid);
+      margin-bottom: 2px;
+    }
+
+    .notif-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-900);
+    }
+
+    /* =====================================================================
+       2. HERO HEADER BANNER (Matches User Screenshot)
+       ===================================================================== */
+    .hero-banner {
+      background: linear-gradient(135deg, #14532D 0%, #115E3B 52%, #0F766E 100%);
+      color: var(--white);
+      padding: 28px 0 32px;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .ss-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .hero-titles h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--white);
+    }
+
+    .hero-titles p {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    @media (min-width: 640px) {
+      .ss-badge { width: 72px; height: 72px; font-size: 28px; }
+      .hero-titles h1 { font-size: 32px; }
+      .hero-titles p { font-size: 17px; }
+    }
+
+    /* 4 Core Activity Pills */
+    .activity-pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .activity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .activity-pill:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .activity-pill.active {
+      background: var(--white);
+      color: var(--green-deep);
+      border-color: var(--white);
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .pill-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--white);
+    }
+
+    .activity-pill.active .pill-count {
+      background: #DCFCE7;
+      color: var(--green-deep);
+    }
+
+    /* =====================================================================
+       3. MAIN CONTENT & SHARED UI COMPONENTS
+       ===================================================================== */
+    main {
+      flex: 1;
+      padding: 24px 0 48px;
+    }
+
+    .safeguard-strip {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-left: 4px solid var(--green-mid);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: #14532D;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--slate-600);
+    }
+
+    /* Filter Toolbar */
+    .toolbar-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .search-input-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      background: var(--canvas);
+      color: var(--slate-900);
+      outline: none;
+    }
+
+    .search-input:focus {
+      background: var(--white);
+      border-color: var(--teal-main);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-500);
+      pointer-events: none;
+    }
+
+    .subfilter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--slate-200);
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      background: var(--slate-200);
+    }
+
+    .filter-chip.active {
+      background: var(--slate-900);
+      color: var(--white);
+      border-color: var(--slate-900);
+    }
+
+    /* Cards & Badges */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cards-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .cards-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .item-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .item-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .item-card.unread-card {
+      border-left: 4px solid var(--teal-main);
+    }
+
+    .card-top-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-dept {
+      background: var(--slate-900);
+      color: var(--white);
+    }
+
+    .badge-course {
+      background: var(--slate-100);
+      color: var(--slate-800);
+      border: 1px solid var(--slate-200);
+    }
+
+    .badge-timetable {
+      background: var(--sky-bg);
+      color: var(--sky-text);
+      border: 1px solid var(--sky-border);
+    }
+
+    .badge-deadline {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-notice {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-light);
+    }
+
+    .badge-submitted {
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #BBF7D0;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .card-body {
+      font-size: 14px;
+      color: var(--slate-600);
+      line-height: 1.55;
+    }
+
+    .safeguard-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--slate-100);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .verified-source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #14532D;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .pub-date-text {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-700);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      background: var(--slate-50);
+    }
+
+    .btn-sm.pinned {
+      background: var(--amber-bg);
+      border-color: #FCD34D;
+      color: var(--amber-text);
+    }
+
+    .btn-sm.primary-ack {
+      background: var(--slate-900);
+      color: var(--white);
+      border-color: var(--slate-900);
+    }
+
+    .btn-sm.primary-ack.done {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border-color: var(--slate-200);
+    }
+
+    /* =====================================================================
+       4. LECTURE TIMETABLE VIEW STYLES
+       ===================================================================== */
+    .table-wrapper {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table.timetable-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      text-align: left;
+    }
+
+    .timetable-table th {
+      background: var(--green-deep);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 13px 16px;
+    }
+
+    .timetable-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--slate-200);
+      font-size: 13.5px;
+      vertical-align: top;
+    }
+
+    .timetable-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .timetable-table tr:hover td {
+      background: var(--slate-50);
+    }
+
+    .venue-alert-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       5. ASSIGNMENTS PROGRESS BAR & CHECKLIST
+       ===================================================================== */
+    .progress-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--slate-200);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-mid), var(--teal-main));
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    .assignment-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .custom-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green-mid);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .completed-text {
+      text-decoration: line-through;
+      color: var(--slate-500);
+    }
+
+    /* =====================================================================
+       6. STUDENT RESOURCES & DIRECTORY CARDS
+       ===================================================================== */
+    .resource-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-light);
+      color: var(--teal-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .btn-teal {
+      background: var(--teal-dark);
+      color: var(--white);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-teal:hover {
+      background: var(--green-deep);
+    }
+
+    /* =====================================================================
+       7. AUTHORIZED PUBLISHER PORTAL
+       ===================================================================== */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 640px) {
+      .workflow-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 960px) {
+      .workflow-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .workflow-step {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--green-mid);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      margin-bottom: 4px;
+    }
+
+    .workflow-step h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .workflow-step p {
+      font-size: 12px;
+      color: var(--slate-600);
+    }
+
+    .publisher-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .publisher-layout {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--slate-900);
+      background: var(--canvas);
+      outline: none;
+    }
+
+    .form-control:focus {
+      background: var(--white);
+      border-color: var(--teal-main);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    /* =====================================================================
+       8. MODAL & TOAST NOTIFICATIONS
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-box {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--slate-200);
+    }
+
+    .modal-head {
+      background: var(--green-deep);
+      color: var(--white);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 20px;
+      font-size: 14px;
+      color: var(--slate-700);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 350px;
+      width: calc(100% - 40px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--slate-900);
+      color: var(--white);
+      border-left: 4px solid #22C55E;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+    }
+
+    .toast-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .toast-msg {
+      color: #CBD5E1;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      background: var(--white);
+      border: 1px dashed var(--slate-300);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--slate-600);
+    }
+
+    footer {
+      background: var(--white);
+      border-top: 1px solid var(--slate-200);
+      padding: 18px 0;
+      font-size: 12.5px;
+      color: var(--slate-600);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. TOP BAR (Department Filter, Role Switcher, Notification Bell)
+       ===================================================================== -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <span class="faculty-chip">Faculty of Social Sciences</span>
+        <div class="dept-select-wrap">
+          <select id="globalDeptSelect" class="dept-select" aria-label="Filter by Department">
+            <option value="All Departments">All Departments (9)</option>
+            <option value="Faculty-Wide">Faculty-Wide</option>
+            <option value="Economics">Economics</option>
+            <option value="Mass Communication">Mass Communication</option>
+            <option value="IRS">IRS</option>
+            <option value="Psychology">Psychology</option>
+            <option value="Sociology">Sociology</option>
+            <option value="Criminology">Criminology</option>
+            <option value="Entrepreneurship">Entrepreneurship</option>
+            <option value="Political Science">Political Science</option>
+            <option value="Peace and Conflict">Peace and Conflict</option>
+          </select>
+          <span class="dept-select-arrow">▼</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Role Switcher -->
+        <div class="role-switch" role="tablist" aria-label="Switch User Role">
+          <button id="studentRoleBtn" type="button" class="role-btn active">Student View</button>
+          <button id="publisherRoleBtn" type="button" class="role-btn">Authorized Publisher Portal</button>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="notif-wrap">
+          <button id="notifBellBtn" type="button" class="notif-btn" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span id="unreadCountBadge" class="notif-badge">3</span>
+          </button>
+
+          <div id="notifDropdown" class="notif-dropdown hidden">
+            <div class="notif-header">
+              <h3>Verified Alerts</h3>
+              <button id="markAllReadBtn" type="button" class="notif-clear-btn">Mark all read</button>
+            </div>
+            <div id="notifList" class="notif-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. HERO HEADER BANNER WITH "SS" BADGE & 4 ACTIVITY PILLS
+       ===================================================================== -->
+  <header class="hero-banner">
+    <div class="container">
+      <div class="hero-brand-row">
+        <div class="ss-badge" aria-hidden="true">SS</div>
+        <div class="hero-titles">
+          <h1>SSIH Group 34</h1>
+          <p>Social Science Information Hub</p>
+        </div>
+      </div>
+
+      <!-- The 4 Core Activity Pills -->
+      <nav class="activity-pills-grid" aria-label="Primary Activities">
+        <button type="button" class="activity-pill active" data-activity="announcements">
+          <span>Announcements</span>
+          <span id="pillCountAnnouncements" class="pill-count">6</span>
+        </button>
+        <button type="button" class="activity-pill" data-activity="timetable">
+          <span>Lecture Timetable</span>
+          <span id="pillCountTimetable" class="pill-count">7</span>
+        </button>
+        <button type="button" class="activity-pill" data-activity="assignments">
+          <span>Assignments</span>
+          <span id="pillCountAssignments" class="pill-count">5</span>
+        </button>
+        <button type="button" class="activity-pill" data-activity="resources">
+          <span>Student Resources</span>
+          <span id="pillCountResources" class="pill-count">6</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       3. MAIN WORKSPACE
+       ===================================================================== -->
+  <main class="container">
+
+    <!-- Safeguard Banner -->
+    <div class="safeguard-strip">
+      <div>
+        <strong>Verified Source Safeguard:</strong> Every post displays its target department, publication date, and approving official or class rep.
+      </div>
+      <span id="activeDeptLabel" style="font-weight: 700;">Showing: All Departments</span>
+    </div>
+
+    <!-- ===================================================================
+         STUDENT VIEW: 4 SWITCHABLE ACTIVITY PANELS
+         =================================================================== -->
+    <div id="studentView">
+
+      <!-- ACTIVITY 1: ANNOUNCEMENTS -->
+      <section id="panel-announcements">
+        <div class="section-header">
+          <div>
+            <h2>Verified Announcements Feed</h2>
+            <p class="section-subtitle">Official faculty and departmental updates in one organized feed.</p>
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="search-row">
+            <div class="search-input-box">
+              <span class="search-icon">🔍</span>
+              <input id="annSearchInput" type="text" class="search-input" placeholder="Search announcements by course code, keyword, or approving source..." />
+            </div>
+          </div>
+          <div class="subfilter-pills" id="annCategoryChips">
+            <button type="button" class="filter-chip active" data-cat="All">All Updates</button>
+            <button type="button" class="filter-chip" data-cat="Timetable Update">Timetable Updates</button>
+            <button type="button" class="filter-chip" data-cat="Deadline Reminder">Deadline Reminders</button>
+            <button type="button" class="filter-chip" data-cat="General Notice">General Notices</button>
+            <button type="button" class="filter-chip" data-cat="Pinned">Pinned (<span id="pinnedCountText">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="announcementsContainer" class="cards-stack"></div>
+      </section>
+
+      <!-- ACTIVITY 2: LECTURE TIMETABLE -->
+      <section id="panel-timetable" class="hidden">
+        <div class="section-header">
+          <div>
+            <h2>Weekly Lecture Timetable</h2>
+            <p class="section-subtitle">Verified lecture schedules and live venue relocation alerts across departments.</p>
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="subfilter-pills" id="dayFilterChips">
+            <button type="button" class="filter-chip active" data-day="All Days">All Days (Mon–Fri)</button>
+            <button type="button" class="filter-chip" data-day="Monday">Monday</button>
+            <button type="button" class="filter-chip" data-day="Tuesday">Tuesday</button>
+            <button type="button" class="filter-chip" data-day="Wednesday">Wednesday</button>
+            <button type="button" class="filter-chip" data-day="Thursday">Thursday</button>
+            <button type="button" class="filter-chip" data-day="Friday">Friday</button>
+          </div>
+        </div>
+
+        <div id="timetableContainer"></div>
+      </section>
+
+      <!-- ACTIVITY 3: ASSIGNMENTS -->
+      <section id="panel-assignments" class="hidden">
+        <div class="section-header">
+          <div>
+            <h2>Assignments &amp; Continuous Assessment Tracker</h2>
+            <p class="section-subtitle">Track upcoming submission deadlines, CA tests, and mark completed tasks.</p>
+          </div>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-header">
+            <span>Personal Assignment Completion Progress</span>
+            <span id="assignmentProgressLabel">0 of 5 Completed (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div id="assignmentProgressBar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="subfilter-pills" id="assignmentStatusChips">
+            <button type="button" class="filter-chip active" data-status="All">All Assignments</button>
+            <button type="button" class="filter-chip" data-status="Due Soon">Due Soon</button>
+            <button type="button" class="filter-chip" data-status="Upcoming">Upcoming</button>
+            <button type="button" class="filter-chip" data-status="Completed">Completed</button>
+          </div>
+        </div>
+
+        <div id="assignmentsContainer" class="cards-stack"></div>
+      </section>
+
+      <!-- ACTIVITY 4: STUDENT RESOURCES -->
+      <section id="panel-resources" class="hidden">
+        <div class="section-header">
+          <div>
+            <h2>Student Resources &amp; Faculty Directory</h2>
+            <p class="section-subtitle">Verified course outlines, past question packs, faculty handbook, and departmental contacts.</p>
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="search-row">
+            <div class="search-input-box">
+              <span class="search-icon">🔍</span>
+              <input id="resSearchInput" type="text" class="search-input" placeholder="Search course outlines, past questions, handbooks, or contacts..." />
+            </div>
+          </div>
+          <div class="subfilter-pills" id="resourceCatChips">
+            <button type="button" class="filter-chip active" data-rescat="All">All Resources</button>
+            <button type="button" class="filter-chip" data-rescat="Course Outline">Course Outlines</button>
+            <button type="button" class="filter-chip" data-rescat="Past Questions">Past Questions</button>
+            <button type="button" class="filter-chip" data-rescat="Handbook & Guide">Handbook &amp; Guides</button>
+            <button type="button" class="filter-chip" data-rescat="Dept Contact">Departmental Contacts</button>
+          </div>
+        </div>
+
+        <div id="resourcesContainer" class="cards-grid-2"></div>
+      </section>
+
+    </div>
+
+    <!-- ===================================================================
+         AUTHORIZED PUBLISHER PORTAL VIEW (4-Step Workflow)
+         =================================================================== -->
+    <div id="publisherView" class="hidden">
+      <div class="section-header">
+        <div>
+          <h2>Authorized Publisher Portal</h2>
+          <p class="section-subtitle">Publish verified updates directly to any of the 4 student activities with safeguard verification.</p>
+        </div>
+        <button id="returnStudentBtn" type="button" class="btn-sm">← Back to Student View</button>
+      </div>
+
+      <!-- 4-Step Process Cards -->
+      <div class="workflow-grid">
+        <div class="workflow-step">
+          <div class="step-num">Step 01</div>
+          <h4>Authorized Poster</h4>
+          <p>Only verified officials, lecturers, or approved class reps can publish updates.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">Step 02</div>
+          <h4>Choose Activity &amp; Tag</h4>
+          <p>Select target activity, department, and category for structured organization.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">Step 03</div>
+          <h4>Publish &amp; Notify</h4>
+          <p>Update goes live immediately and sends a real-time alert to students.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">Step 04</div>
+          <h4>Live Safeguard</h4>
+          <p>Department, date, and approving source are permanently stamped on the post.</p>
+        </div>
+      </div>
+
+      <div class="publisher-layout">
+        <!-- Form -->
+        <form id="publisherForm" class="form-card">
+          <h3 style="font-size: 16px; font-weight: 800;">Create Verified Faculty Entry</h3>
+
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label" for="pubActivityType">Target Activity *</label>
+              <select id="pubActivityType" class="form-control" required>
+                <option value="announcements">Announcements</option>
+                <option value="timetable">Lecture Timetable</option>
+                <option value="assignments">Assignments</option>
+                <option value="resources">Student Resources</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="pubDepartment">Target Department *</label>
+              <select id="pubDepartment" class="form-control" required>
+                <option value="Faculty-Wide">Faculty-Wide (All Departments)</option>
+                <option value="Economics">Economics</option>
+                <option value="Mass Communication">Mass Communication</option>
+                <option value="IRS">IRS</option>
+                <option value="Psychology">Psychology</option>
+                <option value="Sociology">Sociology</option>
+                <option value="Criminology">Criminology</option>
+                <option value="Entrepreneurship">Entrepreneurship</option>
+                <option value="Political Science">Political Science</option>
+                <option value="Peace and Conflict">Peace and Conflict</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label" for="pubApprover">Approving Source (Official / Rep) *</label>
+              <input id="pubApprover" type="text" class="form-control" value="Dr. A. Okafor (HOD, Economics)" required />
+            </div>
+            <div>
+              <label class="form-label" for="pubSubTag">Category / Day / Due Tag *</label>
+              <input id="pubSubTag" type="text" class="form-control" value="Timetable Update" placeholder="e.g. Timetable Update, Monday, Due Soon" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label" for="pubCourse">Course Code / Level</label>
+              <input id="pubCourse" type="text" class="form-control" placeholder="e.g. ECO 302 • 300 Level" />
+            </div>
+            <div>
+              <label class="form-label" for="pubMetaInfo">Venue / Deadline / File Type</label>
+              <input id="pubMetaInfo" type="text" class="form-control" placeholder="e.g. Twin Lecture Theatre • 10:00 AM" />
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label" for="pubTitle">Headline / Course Title *</label>
+            <input id="pubTitle" type="text" class="form-control" placeholder="e.g. ECO 302 Quantitative Methods Lecture Venue Relocation" required />
+          </div>
+
+          <div>
+            <label class="form-label" for="pubDetails">Detailed Information / Instructions *</label>
+            <textarea id="pubDetails" rows="3" class="form-control" placeholder="Provide clear instructions, venue details, or submission requirements..." required></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn-teal" style="padding: 11px 20px; font-size: 14px;">
+              Publish Verified Update &amp; Notify
+            </button>
+          </div>
+        </form>
+
+        <!-- Live Safeguard Card Preview -->
+        <div>
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--slate-600); margin-bottom: 10px;">
+            Live Safeguard Preview
+          </div>
+          <div id="liveSafeguardPreview" class="item-card" style="border: 2px solid var(--teal-main);"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =====================================================================
+       4. RESOURCE PREVIEW MODAL & TOAST STACK & FOOTER
+       ===================================================================== -->
+  <div id="resourceModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="font-size: 16px; font-weight: 700;">Resource Details</h3>
+        <button id="closeModalBtn" type="button" style="background: none; border: none; color: white; font-size: 18px;">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>SSIH Group 34</strong> — Social Science Information Hub • Faculty of Social Sciences</span>
+      <span>Complements official university portals • Verified posts only</span>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       5. JAVASCRIPT APPLICATION STATE & INTERACTIVITY
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------------------
+      // INITIAL REALISTIC DATA ACROSS ALL 4 ACTIVITIES
+      // -------------------------------------------------------------------
+      const state = {
+        activeRole: 'student', // 'student' | 'publisher'
+        activeActivity: 'announcements', // 'announcements' | 'timetable' | 'assignments' | 'resources'
+        selectedDept: 'All Departments',
+
+        // Sub-filters
+        annCategory: 'All',
+        annSearch: '',
+        timetableDay: 'All Days',
+        assignmentStatus: 'All',
+        resourceCat: 'All',
+        resourceSearch: '',
+
+        // 1. Announcements
+        announcements: [
+          {
+            id: 'ann-1',
+            title: 'ECO 201 Microeconomic Theory Venue Moved to Twin Lecture Theatre',
+            category: 'Timetable Update',
+            department: 'Economics',
+            courseCode: 'ECO 201 • 200L',
+            timeTag: 'Today • 10:00 AM',
+            body: 'Due to electrical maintenance in Social Science Hall B, today’s ECO 201 lecture holds at the Twin Lecture Theatre (TLT). Attendance starts promptly at 10:15 AM.',
+            date: 'Dec 5, 2026 • 8:15 AM',
+            source: 'Dr. A. Okafor (HOD, Economics)',
+            read: false,
+            pinned: true
+          },
+          {
+            id: 'ann-2',
+            title: 'IRS 304 Diplomacy & Foreign Policy Analysis Seminar Presentation',
+            category: 'Deadline Reminder',
+            department: 'IRS',
+            courseCode: 'IRS 304 • 300L',
+            timeTag: 'Due Mon, Dec 7 • 2:00 PM',
+            body: 'All 300-level IRS seminar groups must submit printed policy briefs at the International Relations & Strategic Studies (IRS) office before 2:00 PM on Monday.',
+            date: 'Dec 5, 2026 • 9:00 AM',
+            source: 'Dr. F. Osagie (Course Coordinator, IRS)',
+            read: false,
+            pinned: true
+          },
+          {
+            id: 'ann-3',
+            title: 'Faculty-Wide First Semester Course Form Verification Window',
+            category: 'General Notice',
+            department: 'Faculty-Wide',
+            courseCode: 'All Levels',
+            timeTag: 'Closes Fri, Dec 11',
+            body: 'The Faculty Dean’s Office reminds all students across all nine departments to submit signed course registration forms to their Departmental Course Advisers.',
+            date: 'Dec 5, 2026 • 7:45 AM',
+            source: 'Faculty Dean’s Office',
+            read: false,
+            pinned: false
+          },
+          {
+            id: 'ann-4',
+            title: 'CRM 202 Criminal Justice Administration & Penology CA Test',
+            category: 'Deadline Reminder',
+            department: 'Criminology',
+            courseCode: 'CRM 202 • 200L',
+            timeTag: 'Tue, Dec 8 • 9:00 AM',
+            body: 'Compulsory mid-semester CA test for Criminology 200L students holds in New Social Sciences Complex Rooms 101–103. Bring your valid student ID card.',
+            date: 'Dec 4, 2026 • 4:30 PM',
+            source: 'Prof. B. Igbinovia (Criminology)',
+            read: true,
+            pinned: false
+          },
+          {
+            id: 'ann-5',
+            title: 'ENT 301 Venture Creation & Business Pitching Workshop Venue Update',
+            category: 'Timetable Update',
+            department: 'Entrepreneurship',
+            courseCode: 'ENT 301 • 300L',
+            timeTag: 'Wed, Dec 9 • 11:00 AM',
+            body: 'Wednesday’s Entrepreneurship pitching practical has been relocated to the Faculty Innovation Hall. Registered student teams should arrive with pitch decks.',
+            date: 'Dec 4, 2026 • 2:10 PM',
+            source: 'Dr. C. Uche (HOD, Entrepreneurship)',
+            read: true,
+            pinned: false
+          },
+          {
+            id: 'ann-6',
+            title: 'PCS 402 Alternative Dispute Resolution & Mediation Field Briefing',
+            category: 'General Notice',
+            department: 'Peace and Conflict',
+            courseCode: 'PCS 402 • 400L',
+            timeTag: 'Thu, Dec 10 • 1:00 PM',
+            body: 'Final-year Peace and Conflict students are invited to a mandatory community mediation simulation briefing at the Conflict Studies Seminar Room.',
+            date: 'Dec 3, 2026 • 3:00 PM',
+            source: 'Dr. H. Musa (Peace and Conflict)',
+            read: true,
+            pinned: false
+          },
+          {
+            id: 'ann-7',
+            title: 'MAC 214 Broadcast Studio Practical Rescheduled for Groups A & B',
+            category: 'Timetable Update',
+            department: 'Mass Communication',
+            courseCode: 'MAC 214 • 200L',
+            timeTag: 'Today • 2:00 PM',
+            body: 'Practical radio production sessions for Groups A & B have moved from 12:00 PM to 2:00 PM today at the Campus Radio Studio.',
+            date: 'Dec 3, 2026 • 1:15 PM',
+            source: 'Mr. T. Adeyemi (Mass Communication)',
+            read: true,
+            pinned: false
+          },
+          {
+            id: 'ann-8',
+            title: 'POL 305 Comparative Politics & SOC 102 Joint Colloquium Notice',
+            category: 'General Notice',
+            department: 'Political Science',
+            courseCode: 'POL 305 • 300L',
+            timeTag: 'Fri, Dec 11 • 10:00 AM',
+            body: 'Students in Political Science, Sociology, and Psychology are invited to the Faculty Auditorium for a guest lecture on Governance & Social Cohesion.',
+            date: 'Dec 2, 2026 • 4:00 PM',
+            source: '300L Class Rep, Political Science',
+            read: true,
+            pinned: false
+          }
+        ],
+
+        // 2. Lecture Timetable
+        timetable: [
+          {
+            id: 'tt-1',
+            day: 'Monday',
+            time: '10:00 AM – 12:00 PM',
+            courseCode: 'ECO 201',
+            courseTitle: 'Microeconomic Theory I',
+            department: 'Economics',
+            venue: 'Twin Lecture Theatre (TLT)',
+            venueChanged: 'Venue Changed (From Hall B)',
+            lecturer: 'Dr. A. Okafor',
+            source: 'Dr. A. Okafor (HOD, Economics)',
+            date: 'Dec 5, 2026'
+          },
+          {
+            id: 'tt-2',
+            day: 'Monday',
+            time: '1:00 PM – 3:00 PM',
+            courseCode: 'IRS 304',
+            courseTitle: 'Diplomacy & Strategic Studies',
+            department: 'IRS',
+            venue: 'Social Science Lecture Hall A',
+            venueChanged: '',
+            lecturer: 'Dr. F. Osagie',
+            source: '300L Class Rep, IRS',
+            date: 'Dec 4, 2026'
+          },
+          {
+            id: 'tt-3',
+            day: 'Tuesday',
+            time: '9:00 AM – 11:00 AM',
+            courseCode: 'SOC 102',
+            courseTitle: 'Foundations of Sociological Thought',
+            department: 'Sociology',
+            venue: 'New Complex Room 102',
+            venueChanged: '',
+            lecturer: 'Prof. M. Bello',
+            source: 'Prof. M. Bello (Sociology)',
+            date: 'Dec 4, 2026'
+          },
+          {
+            id: 'tt-4',
+            day: 'Tuesday',
+            time: '12:00 PM – 2:00 PM',
+            courseCode: 'CRM 202',
+            courseTitle: 'Criminal Justice & Penology',
+            department: 'Criminology',
+            venue: 'Criminology Lecture Room 2',
+            venueChanged: '',
+            lecturer: 'Prof. B. Igbinovia',
+            source: '200L Class Rep, Criminology',
+            date: 'Dec 4, 2026'
+          },
+          {
+            id: 'tt-5',
+            day: 'Wednesday',
+            time: '11:00 AM – 1:00 PM',
+            courseCode: 'ENT 301',
+            courseTitle: 'Venture Creation & Innovation',
+            department: 'Entrepreneurship',
+            venue: 'Faculty Innovation Hall',
+            venueChanged: 'Venue Changed',
+            lecturer: 'Dr. C. Uche',
+            source: 'Dr. C. Uche (HOD, Entrepreneurship)',
+            date: 'Dec 3, 2026'
+          },
+          {
+            id: 'tt-6',
+            day: 'Wednesday',
+            time: '2:00 PM – 4:00 PM',
+            courseCode: 'MAC 214',
+            courseTitle: 'Broadcast Studio Production',
+            department: 'Mass Communication',
+            venue: 'Campus Radio Studio',
+            venueChanged: 'Rescheduled from 12:00 PM',
+            lecturer: 'Mr. T. Adeyemi',
+            source: 'Mr. T. Adeyemi (Mass Communication)',
+            date: 'Dec 4, 2026'
+          },
+          {
+            id: 'tt-7',
+            day: 'Thursday',
+            time: '10:00 AM – 12:00 PM',
+            courseCode: 'PSY 312',
+            courseTitle: 'Experimental & Cognitive Psychology',
+            department: 'Psychology',
+            venue: 'Psychology Behavior Lab',
+            venueChanged: '',
+            lecturer: 'Dr. N. Chukwu',
+            source: 'Dr. N. Chukwu (Psychology)',
+            date: 'Dec 3, 2026'
+          },
+          {
+            id: 'tt-8',
+            day: 'Thursday',
+            time: '1:00 PM – 3:00 PM',
+            courseCode: 'PCS 402',
+            courseTitle: 'Conflict Resolution & Peacebuilding',
+            department: 'Peace and Conflict',
+            venue: 'Conflict Studies Seminar Room',
+            venueChanged: '',
+            lecturer: 'Dr. H. Musa',
+            source: '400L Class Rep, Peace and Conflict',
+            date: 'Dec 3, 2026'
+          },
+          {
+            id: 'tt-9',
+            day: 'Friday',
+            time: '9:00 AM – 11:00 AM',
+            courseCode: 'POL 305',
+            courseTitle: 'Comparative Political Systems',
+            department: 'Political Science',
+            venue: 'Faculty Auditorium',
+            venueChanged: '',
+            lecturer: 'Dr. E. Nwosu',
+            source: '300L Class Rep, Political Science',
+            date: 'Dec 2, 2026'
+          }
+        ],
+
+        // 3. Assignments
+        assignments: [
+          {
+            id: 'asg-1',
+            courseCode: 'IRS 304',
+            title: 'Foreign Policy Brief: ECOWAS Regional Security Architecture',
+            department: 'IRS',
+            dueText: 'Due Mon, Dec 7 • 2:00 PM',
+            urgency: 'Due Soon',
+            instructions: 'Submit spiral-bound 2,000-word policy brief at the IRS Departmental Office with signed group cover sheet.',
+            source: 'Dr. F. Osagie / 300L Class Rep (IRS)',
+            date: 'Dec 5, 2026',
+            completed: false
+          },
+          {
+            id: 'asg-2',
+            courseCode: 'CRM 202',
+            title: 'Mid-Semester Continuous Assessment (CA) Written Test',
+            department: 'Criminology',
+            dueText: 'Due Tue, Dec 8 • 9:00 AM',
+            urgency: 'Due Soon',
+            instructions: 'Covers Juvenile Delinquency, Restorative Justice & Policing Models. Venue: New Complex Rooms 101–103.',
+            source: 'Prof. B. Igbinovia (Criminology)',
+            date: 'Dec 4, 2026',
+            completed: false
+          },
+          {
+            id: 'asg-3',
+            courseCode: 'ENT 301',
+            title: 'Feasibility Study & Lean Canvas Business Model Deck',
+            department: 'Entrepreneurship',
+            dueText: 'Due Wed, Dec 9 • 11:00 AM',
+            urgency: 'Due Soon',
+            instructions: 'Submit printed 10-page feasibility report and present 5-minute team pitch at Faculty Innovation Hall.',
+            source: 'Dr. C. Uche (HOD, Entrepreneurship)',
+            date: 'Dec 4, 2026',
+            completed: false
+          },
+          {
+            id: 'asg-4',
+            courseCode: 'PSY 312',
+            title: 'Cognitive Reaction-Time Laboratory Report (APA 7th Ed.)',
+            department: 'Psychology',
+            dueText: 'Due Thu, Dec 10 • 2:00 PM',
+            urgency: 'Upcoming',
+            instructions: 'Include raw trial tables and statistical summary. Submit hardcopy at the Psychology Lab desk.',
+            source: 'Dr. N. Chukwu (Psychology)',
+            date: 'Dec 3, 2026',
+            completed: false
+          },
+          {
+            id: 'asg-5',
+            courseCode: 'ECO 201',
+            title: 'Problem Set 3: Consumer Utility & Elasticity Calculations',
+            department: 'Economics',
+            dueText: 'Due Fri, Dec 11 • 12:00 PM',
+            urgency: 'Upcoming',
+            instructions: 'Show complete step-by-step partial derivatives on A4 graph sheets and submit via Economics 200L Class Rep.',
+            source: 'Dr. A. Okafor (HOD, Economics)',
+            date: 'Dec 2, 2026',
+            completed: true
+          },
+          {
+            id: 'asg-6',
+            courseCode: 'PCS 402',
+            title: 'Case Study Essay: Early Warning Systems in Community Peacebuilding',
+            department: 'Peace and Conflict',
+            dueText: 'Due Mon, Dec 14 • 3:00 PM',
+            urgency: 'Upcoming',
+            instructions: 'Submit 2,500-word analytical paper to the Peace and Conflict Departmental Secretary (Room 18).',
+            source: 'Dr. H. Musa (Peace and Conflict)',
+            date: 'Dec 1, 2026',
+            completed: false
+          },
+          {
+            id: 'asg-7',
+            courseCode: 'SOC 102',
+            title: 'Field Observation Note: Urban Social Institutions & Kinship',
+            department: 'Sociology',
+            dueText: 'Due Tue, Dec 15 • 12:00 PM',
+            urgency: 'Upcoming',
+            instructions: 'Submit structured 4-page ethnographic observation summary through your 100L Sociology Class Rep.',
+            source: 'Prof. M. Bello (Sociology)',
+            date: 'Dec 1, 2026',
+            completed: false
+          }
+        ],
+
+        // 4. Student Resources
+        resources: [
+          {
+            id: 'res-1',
+            category: 'Handbook & Guide',
+            fileType: 'PDF • 2.4 MB',
+            title: 'Faculty of Social Sciences Undergraduate Academic Handbook (2026)',
+            department: 'Faculty-Wide',
+            description: 'Official graduation credit requirements, GPA computation guide, exam regulations, and adviser contacts for all 9 departments.',
+            source: 'Faculty Dean’s Office',
+            date: 'Dec 1, 2026',
+            actionLabel: 'View Handbook Summary'
+          },
+          {
+            id: 'res-2',
+            category: 'Course Outline',
+            fileType: 'DOCX • 410 KB',
+            title: 'ECO 201 & ECO 203 First Semester Approved Course Outlines & Reading List',
+            department: 'Economics',
+            description: 'Week-by-week syllabus topics, recommended textbooks, and continuous assessment weighting approved by the Economics board.',
+            source: 'Dr. A. Okafor (HOD, Economics)',
+            date: 'Nov 28, 2026',
+            actionLabel: 'Open Course Outline'
+          },
+          {
+            id: 'res-3',
+            category: 'Past Questions',
+            fileType: 'ZIP • 5.1 MB',
+            title: 'Political Science & IRS 200L/300L Compiled Past Exam Pack (2021–2025)',
+            department: 'IRS',
+            description: 'Verified past examination questions for IRS 304, IRS 202, and POL 305 compiled by the Departmental Academic Committee.',
+            source: 'Dr. F. Osagie (IRS)',
+            date: 'Nov 25, 2026',
+            actionLabel: 'Inspect Pack Contents'
+          },
+          {
+            id: 'res-4',
+            category: 'Course Outline',
+            fileType: 'PDF • 680 KB',
+            title: 'PSY 312 Experimental Psychology Lab Manual & APA 7th Template',
+            department: 'Psychology',
+            description: 'Standardized lab report structure, citation examples, and ethics checklist for 300-level laboratory sessions.',
+            source: 'Dr. N. Chukwu (Psychology)',
+            date: 'Nov 24, 2026',
+            actionLabel: 'View Template Guide'
+          },
+          {
+            id: 'res-5',
+            category: 'Dept Contact',
+            fileType: 'DIRECTORY',
+            title: '9-Department Exam Officers, Course Advisers & Class Rep Directory',
+            department: 'Faculty-Wide',
+            description: 'Verified office numbers and consultation hours across Economics, Mass Communication, IRS, Psychology, Sociology, Criminology, Entrepreneurship, Political Science, and Peace & Conflict.',
+            source: 'Faculty Administrative Officer',
+            date: 'Dec 2, 2026',
+            actionLabel: 'Open Contact Directory'
+          },
+          {
+            id: 'res-6',
+            category: 'Course Outline',
+            fileType: 'PDF • 1.4 MB',
+            title: 'CRM 202 Criminology & PCS 402 Peacebuilding Fieldwork Manuals',
+            department: 'Criminology',
+            description: 'Approved correctional facility visit protocols, research ethics forms, and assessment rubrics.',
+            source: 'Prof. B. Igbinovia (Criminology)',
+            date: 'Nov 22, 2026',
+            actionLabel: 'Open Fieldwork Manual'
+          },
+          {
+            id: 'res-7',
+            category: 'Handbook & Guide',
+            fileType: 'PDF • 1.1 MB',
+            title: 'ENT 301 Student Venture Pitch Template & Business Plan Rubric',
+            department: 'Entrepreneurship',
+            description: 'Official financial projection spreadsheet and grading rubric for 300-level Entrepreneurship capstone teams.',
+            source: 'Dr. C. Uche (HOD, Entrepreneurship)',
+            date: 'Nov 21, 2026',
+            actionLabel: 'Open Pitch Guide'
+          },
+          {
+            id: 'res-8',
+            category: 'Past Questions',
+            fileType: 'PDF • 1.8 MB',
+            title: 'Mass Communication Media Law & Ethics Case Study Compendium',
+            department: 'Mass Communication',
+            description: 'Landmark Nigerian press freedom cases, NPC code summaries, and revision questions for 200L/300L students.',
+            source: 'Mr. T. Adeyemi (Mass Communication)',
+            date: 'Nov 20, 2026',
+            actionLabel: 'Open Case Study Pack'
+          }
+        ]
+      };
+
+      // -------------------------------------------------------------------
+      // DOM ELEMENT REFERENCES
+      // -------------------------------------------------------------------
+      const els = {
+        globalDeptSelect: document.getElementById('globalDeptSelect'),
+        activeDeptLabel: document.getElementById('activeDeptLabel'),
+        studentRoleBtn: document.getElementById('studentRoleBtn'),
+        publisherRoleBtn: document.getElementById('publisherRoleBtn'),
+        returnStudentBtn: document.getElementById('returnStudentBtn'),
+        studentView: document.getElementById('studentView'),
+        publisherView: document.getElementById('publisherView'),
+
+        notifBellBtn: document.getElementById('notifBellBtn'),
+        unreadCountBadge: document.getElementById('unreadCountBadge'),
+        notifDropdown: document.getElementById('notifDropdown'),
+        notifList: document.getElementById('notifList'),
+        markAllReadBtn: document.getElementById('markAllReadBtn'),
+
+        activityPills: document.querySelectorAll('.activity-pill'),
+        pillCountAnnouncements: document.getElementById('pillCountAnnouncements'),
+        pillCountTimetable: document.getElementById('pillCountTimetable'),
+        pillCountAssignments: document.getElementById('pillCountAssignments'),
+        pillCountResources: document.getElementById('pillCountResources'),
+
+        panels: {
+          announcements: document.getElementById('panel-announcements'),
+          timetable: document.getElementById('panel-timetable'),
+          assignments: document.getElementById('panel-assignments'),
+          resources: document.getElementById('panel-resources')
+        },
+
+        annSearchInput: document.getElementById('annSearchInput'),
+        annCategoryChips: document.querySelectorAll('#annCategoryChips .filter-chip'),
+        pinnedCountText: document.getElementById('pinnedCountText'),
+        announcementsContainer: document.getElementById('announcementsContainer'),
+
+        dayFilterChips: document.querySelectorAll('#dayFilterChips .filter-chip'),
+        timetableContainer: document.getElementById('timetableContainer'),
+
+        assignmentProgressLabel: document.getElementById('assignmentProgressLabel'),
+        assignmentProgressBar: document.getElementById('assignmentProgressBar'),
+        assignmentStatusChips: document.querySelectorAll('#assignmentStatusChips .filter-chip'),
+        assignmentsContainer: document.getElementById('assignmentsContainer'),
+
+        resSearchInput: document.getElementById('resSearchInput'),
+        resourceCatChips: document.querySelectorAll('#resourceCatChips .filter-chip'),
+        resourcesContainer: document.getElementById('resourcesContainer'),
+
+        publisherForm: document.getElementById('publisherForm'),
+        pubActivityType: document.getElementById('pubActivityType'),
+        pubDepartment: document.getElementById('pubDepartment'),
+        pubApprover: document.getElementById('pubApprover'),
+        pubSubTag: document.getElementById('pubSubTag'),
+        pubCourse: document.getElementById('pubCourse'),
+        pubMetaInfo: document.getElementById('pubMetaInfo'),
+        pubTitle: document.getElementById('pubTitle'),
+        pubDetails: document.getElementById('pubDetails'),
+        liveSafeguardPreview: document.getElementById('liveSafeguardPreview'),
+
+        resourceModal: document.getElementById('resourceModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalBody: document.getElementById('modalBody'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        toastStack: document.getElementById('toastStack')
+      };
+
+      // -------------------------------------------------------------------
+      // UTILITIES
+      // -------------------------------------------------------------------
+      function esc(str) {
+        const d = document.createElement('div');
+        d.textContent = str || '';
+        return d.innerHTML;
+      }
+
+      function showToast(title, message) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.innerHTML = `<div class="toast-title">${esc(title)}</div><div class="toast-msg">${esc(message)}</div>`;
+        els.toastStack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 4000);
+      }
+
+      function matchesDepartment(itemDept) {
+        if (state.selectedDept === 'All Departments') return true;
+        return itemDept === state.selectedDept;
+      }
+
+      // -------------------------------------------------------------------
+      // RENDERING: COUNTS & NOTIFICATIONS
+      // -------------------------------------------------------------------
+      function renderCountsAndNotifications() {
+        els.pillCountAnnouncements.textContent = state.announcements.filter(i => matchesDepartment(i.department)).length;
+        els.pillCountTimetable.textContent = state.timetable.filter(i => matchesDepartment(i.department)).length;
+        els.pillCountAssignments.textContent = state.assignments.filter(i => matchesDepartment(i.department)).length;
+        els.pillCountResources.textContent = state.resources.filter(i => matchesDepartment(i.department)).length;
+
+        const pinnedTotal = state.announcements.filter(a => a.pinned).length;
+        els.pinnedCountText.textContent = pinnedTotal;
+
+        const unreadItems = state.announcements.filter(a => !a.read);
+        els.unreadCountBadge.textContent = unreadItems.length;
+        els.unreadCountBadge.classList.toggle('hidden', unreadItems.length === 0);
+
+        const recent = state.announcements.slice(0, 6);
+        els.notifList.innerHTML = recent.map(item => `
+          <button type="button" class="notif-item ${!item.read ? 'unread' : ''}" data-notif-id="${item.id}">
+            <div class="notif-item-meta">${esc(item.department)} • ${esc(item.category)}</div>
+            <div class="notif-item-title">${esc(item.title)}</div>
+          </button>
+        `).join('');
+      }
+
+      // -------------------------------------------------------------------
+      // RENDERING: 1. ANNOUNCEMENTS
+      // -------------------------------------------------------------------
+      function renderAnnouncements() {
+        const list = state.announcements.filter(item => {
+          if (!matchesDepartment(item.department)) return false;
+          if (state.annCategory === 'Pinned') {
+            if (!item.pinned) return false;
+          } else if (state.annCategory !== 'All' && item.category !== state.annCategory) {
+            return false;
+          }
+          if (state.annSearch.trim() !== '') {
+            const q = state.annSearch.toLowerCase();
+            const text = `${item.title} ${item.body} ${item.courseCode} ${item.department} ${item.source}`.toLowerCase();
+            if (!text.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (list.length === 0) {
+          els.announcementsContainer.innerHTML = `<div class="empty-state"><strong>No verified announcements found</strong><p style="font-size:13px;margin-top:4px;">Try switching departments or clearing your search filter.</p></div>`;
+          return;
+        }
+
+        els.announcementsContainer.innerHTML = list.map(item => {
+          let badgeClass = 'badge-notice';
+          if (item.category === 'Timetable Update') badgeClass = 'badge-timetable';
+          if (item.category === 'Deadline Reminder') badgeClass = 'badge-deadline';
+
+          return `
+            <article class="item-card ${!item.read ? 'unread-card' : ''}">
+              <div class="card-top-tags">
+                <div class="tag-group">
+                  <span class="badge ${badgeClass}">${esc(item.category)}</span>
+                  <span class="badge badge-dept">${esc(item.department)}</span>
+                  ${item.courseCode ? `<span class="badge badge-course">${esc(item.courseCode)}</span>` : ''}
+                </div>
+                ${item.timeTag ? `<span class="badge badge-course">🕒 ${esc(item.timeTag)}</span>` : ''}
+              </div>
+
+              <h3 class="card-title">${esc(item.title)}</h3>
+              <p class="card-body">${esc(item.body)}</p>
+
+              <div class="safeguard-footer">
+                <div>
+                  <span class="verified-source-pill">✓ Verified • ${esc(item.source)}</span>
+                  <div class="pub-date-text">Published: ${esc(item.date)}</div>
+                </div>
+                <div class="card-actions">
+                  <button type="button" class="btn-sm ${item.pinned ? 'pinned' : ''}" data-pin-id="${item.id}">
+                    ${item.pinned ? '★ Pinned' : '☆ Pin'}
+                  </button>
+                  <button type="button" class="btn-sm primary-ack ${item.read ? 'done' : ''}" data-ack-id="${item.id}">
+                    ${item.read ? '✓ Acknowledged' : 'Mark as Read'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // -------------------------------------------------------------------
+      // RENDERING: 2. LECTURE TIMETABLE
+      // -------------------------------------------------------------------
+      function renderTimetable() {
+        const rows = state.timetable.filter(item => {
+          if (!matchesDepartment(item.department)) return false;
+          if (state.timetableDay !== 'All Days' && item.day !== state.timetableDay) return false;
+          return true;
+        });
+
+        if (rows.length === 0) {
+          els.timetableContainer.innerHTML = `<div class="empty-state"><strong>No scheduled lectures for this filter</strong><p style="font-size:13px;margin-top:4px;">Select "All Days" or another department to inspect the weekly schedule.</p></div>`;
+          return;
+        }
+
+        els.timetableContainer.innerHTML = `
+          <div class="table-wrapper">
+            <table class="timetable-table">
+              <thead>
+                <tr>
+                  <th>Day &amp; Time</th>
+                  <th>Course</th>
+                  <th>Department</th>
+                  <th>Venue &amp; Alerts</th>
+                  <th>Verified Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td>
+                      <div style="font-weight:700;color:var(--slate-900);">${esc(r.day)}</div>
+                      <div style="font-size:12px;color:var(--slate-600);margin-top:2px;">${esc(r.time)}</div>
+                    </td>
+                    <td>
+                      <span class="badge badge-course" style="margin-bottom:4px;">${esc(r.courseCode)}</span>
+                      <div style="font-weight:700;color:var(--slate-900);">${esc(r.courseTitle)}</div>
+                      <div style="font-size:12px;color:var(--slate-500);">Lecturer: ${esc(r.lecturer)}</div>
+                    </td>
+                    <td>
+                      <span class="badge badge-dept">${esc(r.department)}</span>
+                    </td>
+                    <td>
+                      <div style="font-weight:700;color:var(--slate-900);">${esc(r.venue)}</div>
+                      ${r.venueChanged ? `<div class="venue-alert-box">⚠ ${esc(r.venueChanged)}</div>` : ''}
+                    </td>
+                    <td>
+                      <span class="verified-source-pill">✓ ${esc(r.source)}</span>
+                      <div class="pub-date-text">Updated: ${esc(r.date)}</div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------------
+      // RENDERING: 3. ASSIGNMENTS
+      // -------------------------------------------------------------------
+      function renderAssignments() {
+        const deptFiltered = state.assignments.filter(a => matchesDepartment(a.department));
+        const completedCount = deptFiltered.filter(a => a.completed).length;
+        const pct = deptFiltered.length ? Math.round((completedCount / deptFiltered.length) * 100) : 0;
+
+        els.assignmentProgressLabel.textContent = `${completedCount} of ${deptFiltered.length} Completed (${pct}%)`;
+        els.assignmentProgressBar.style.width = `${pct}%`;
+
+        const visible = deptFiltered.filter(a => {
+          if (state.assignmentStatus === 'All') return true;
+          if (state.assignmentStatus === 'Completed') return a.completed;
+          return !a.completed && a.urgency === state.assignmentStatus;
+        });
+
+        if (visible.length === 0) {
+          els.assignmentsContainer.innerHTML = `<div class="empty-state"><strong>No assignments in this category</strong><p style="font-size:13px;margin-top:4px;">Switch status filters or departments to view other coursework.</p></div>`;
+          return;
+        }
+
+        els.assignmentsContainer.innerHTML = visible.map(item => {
+          const statusBadge = item.completed
+            ? `<span class="badge badge-submitted">✓ Completed</span>`
+            : `<span class="badge ${item.urgency === 'Due Soon' ? 'badge-deadline' : 'badge-timetable'}">${esc(item.urgency)}</span>`;
+
+          return `
+            <article class="item-card">
+              <div class="assignment-check-row">
+                <input
+                  type="checkbox"
+                  class="custom-checkbox"
+                  data-asg-toggle="${item.id}"
+                  ${item.completed ? 'checked' : ''}
+                  aria-label="Mark ${esc(item.courseCode)} completed"
+                />
+                <div style="flex:1;min-width:0;">
+                  <div class="card-top-tags">
+                    <div class="tag-group">
+                      ${statusBadge}
+                      <span class="badge badge-dept">${esc(item.department)}</span>
+                      <span class="badge badge-course">${esc(item.courseCode)}</span>
+                    </div>
+                    <span class="badge badge-course">📅 ${esc(item.dueText)}</span>
+                  </div>
+
+                  <h3 class="card-title ${item.completed ? 'completed-text' : ''}">${esc(item.title)}</h3>
+                  <p class="card-body">${esc(item.instructions)}</p>
+
+                  <div class="safeguard-footer">
+                    <div>
+                      <span class="verified-source-pill">✓ Verified • ${esc(item.source)}</span>
+                      <div class="pub-date-text">Posted: ${esc(item.date)}</div>
+                    </div>
+                    <button type="button" class="btn-sm" data-asg-btn="${item.id}">
+                      ${item.completed ? 'Undo Complete' : 'Mark Completed'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // -------------------------------------------------------------------
+      // RENDERING: 4. STUDENT RESOURCES
+      // -------------------------------------------------------------------
+      function renderResources() {
+        const list = state.resources.filter(r => {
+          if (!matchesDepartment(r.department)) return false;
+          if (state.resourceCat !== 'All' && r.category !== state.resourceCat) return false;
+          if (state.resourceSearch.trim() !== '') {
+            const q = state.resourceSearch.toLowerCase();
+            const text = `${r.title} ${r.description} ${r.department} ${r.category} ${r.source}`.toLowerCase();
+            if (!text.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (list.length === 0) {
+          els.resourcesContainer.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><strong>No resources match your filter</strong><p style="font-size:13px;margin-top:4px;">Try selecting "All Resources" or switching to "All Departments".</p></div>`;
+          return;
+        }
+
+        els.resourcesContainer.innerHTML = list.map(r => `
+          <article class="item-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="card-top-tags">
+                <div class="tag-group">
+                  <span class="badge badge-notice">${esc(r.category)}</span>
+                  <span class="badge badge-dept">${esc(r.department)}</span>
+                </div>
+                <span class="badge badge-course">${esc(r.fileType)}</span>
+              </div>
+
+              <div style="display:flex;gap:12px;align-items:flex-start;margin-top:6px;">
+                <div class="resource-icon-box">DOC</div>
+                <div>
+                  <h3 class="card-title">${esc(r.title)}</h3>
+                  <p class="card-body">${esc(r.description)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="safeguard-footer">
+              <div>
+                <span class="verified-source-pill">✓ ${esc(r.source)}</span>
+                <div class="pub-date-text">Uploaded: ${esc(r.date)}</div>
+              </div>
+              <button type="button" class="btn-teal" data-res-open="${r.id}">
+                ${esc(r.actionLabel)} →
+              </button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      // -------------------------------------------------------------------
+      // RENDERING: PUBLISHER LIVE PREVIEW
+      // -------------------------------------------------------------------
+      function renderPublisherPreview() {
+        const actMap = {
+          announcements: 'Announcements',
+          timetable: 'Lecture Timetable',
+          assignments: 'Assignments',
+          resources: 'Student Resources'
+        };
+        const actLabel = actMap[els.pubActivityType.value] || 'Announcements';
+        const dept = els.pubDepartment.value;
+        const approver = els.pubApprover.value.trim() || 'Dr. A. Okafor (HOD, Economics)';
+        const subTag = els.pubSubTag.value.trim() || 'Timetable Update';
+        const course = els.pubCourse.value.trim() || 'ECO 302 • 300L';
+        const meta = els.pubMetaInfo.value.trim() || 'Twin Lecture Theatre • 10:00 AM';
+        const title = els.pubTitle.value.trim() || 'ECO 302 Quantitative Methods Lecture Venue Relocation';
+        const details = els.pubDetails.value.trim() || 'All students should take note of the updated venue and arrive 10 minutes before lecture starts.';
+
+        els.liveSafeguardPreview.innerHTML = `
+          <div class="card-top-tags">
+            <div class="tag-group">
+              <span class="badge badge-notice">${esc(actLabel)}</span>
+              <span class="badge badge-dept">${esc(dept)}</span>
+              <span class="badge badge-course">${esc(subTag)}</span>
+            </div>
+            <span class="badge badge-course">${esc(course)}</span>
+          </div>
+          <h3 class="card-title">${esc(title)}</h3>
+          <p class="card-body">${esc(details)}</p>
+          <div style="margin-top:8px;font-size:12px;font-weight:700;color:var(--teal-dark);">
+            Details: ${esc(meta)}
+          </div>
+          <div class="safeguard-footer">
+            <div>
+              <span class="verified-source-pill">✓ Verified • ${esc(approver)}</span>
+              <div class="pub-date-text">Published: Dec 5, 2026 • Just now</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        els.activeDeptLabel.textContent = `Showing: ${state.selectedDept}`;
+        renderCountsAndNotifications();
+        renderAnnouncements();
+        renderTimetable();
+        renderAssignments();
+        renderResources();
+      }
+
+      // -------------------------------------------------------------------
+      // NAVIGATION & EVENT HANDLERS
+      // -------------------------------------------------------------------
+      function switchRole(role) {
+        state.activeRole = role;
+        els.notifDropdown.classList.add('hidden');
+        if (role === 'student') {
+          els.studentView.classList.remove('hidden');
+          els.publisherView.classList.add('hidden');
+          els.studentRoleBtn.classList.add('active');
+          els.publisherRoleBtn.classList.remove('active');
+        } else {
+          els.studentView.classList.add('hidden');
+          els.publisherView.classList.remove('hidden');
+          els.publisherRoleBtn.classList.add('active');
+          els.studentRoleBtn.classList.remove('active');
+          renderPublisherPreview();
+        }
+      }
+
+      function switchActivity(activity) {
+        state.activeActivity = activity;
+        if (state.activeRole !== 'student') switchRole('student');
+
+        els.activityPills.forEach(pill => {
+          pill.classList.toggle('active', pill.dataset.activity === activity);
+        });
+
+        Object.keys(els.panels).forEach(key => {
+          els.panels[key].classList.toggle('hidden', key !== activity);
+        });
+      }
+
+      els.studentRoleBtn.addEventListener('click', () => switchRole('student'));
+      els.publisherRoleBtn.addEventListener('click', () => switchRole('publisher'));
+      els.returnStudentBtn.addEventListener('click', () => switchRole('student'));
+
+      // 4 Core Hero Pills
+      els.activityPills.forEach(pill => {
+        pill.addEventListener('click', () => switchActivity(pill.dataset.activity));
+      });
+
+      // Global Department Filter
+      els.globalDeptSelect.addEventListener('change', (e) => {
+        state.selectedDept = e.target.value;
+        renderAll();
+      });
+
+      // Notification Bell Dropdown
+      els.notifBellBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        els.notifDropdown.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!els.notifDropdown.contains(e.target) && !els.notifBellBtn.contains(e.target)) {
+          els.notifDropdown.classList.add('hidden');
+        }
+      });
+
+      els.markAllReadBtn.addEventListener('click', () => {
+        state.announcements.forEach(a => { a.read = true; });
+        renderAll();
+        showToast('Alerts Cleared', 'All verified announcements marked as read.');
+      });
+
+      els.notifList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-notif-id]');
+        if (!btn) return;
+        const item = state.announcements.find(a => a.id === btn.dataset.notifId);
+        if (item) item.read = true;
+        els.notifDropdown.classList.add('hidden');
+        switchActivity('announcements');
+        renderAll();
+      });
+
+      // Announcements Filters & Actions
+      els.annSearchInput.addEventListener('input', (e) => {
+        state.annSearch = e.target.value;
+        renderAnnouncements();
+      });
+
+      els.annCategoryChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.annCategory = chip.dataset.cat;
+          els.annCategoryChips.forEach(c => c.classList.toggle('active', c === chip));
+          renderAnnouncements();
+        });
+      });
+
+      els.announcementsContainer.addEventListener('click', (e) => {
+        const pinBtn = e.target.closest('[data-pin-id]');
+        if (pinBtn) {
+          const item = state.announcements.find(a => a.id === pinBtn.dataset.pinId);
+          if (item) {
+            item.pinned = !item.pinned;
+            renderAll();
+            showToast(item.pinned ? 'Announcement Pinned' : 'Unpinned', item.title);
+          }
+          return;
+        }
+        const ackBtn = e.target.closest('[data-ack-id]');
+        if (ackBtn) {
+          const item = state.announcements.find(a => a.id === ackBtn.dataset.ackId);
+          if (item) {
+            item.read = !item.read;
+            renderAll();
+          }
+        }
+      });
+
+      // Timetable Day Filter
+      els.dayFilterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.timetableDay = chip.dataset.day;
+          els.dayFilterChips.forEach(c => c.classList.toggle('active', c === chip));
+          renderTimetable();
+        });
+      });
+
+      // Assignments Status Filter & Checkbox
+      els.assignmentStatusChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.assignmentStatus = chip.dataset.status;
+          els.assignmentStatusChips.forEach(c => c.classList.toggle('active', c === chip));
+          renderAssignments();
+        });
+      });
+
+      els.assignmentsContainer.addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-asg-toggle]');
+        if (!cb) return;
+        const item = state.assignments.find(a => a.id === cb.dataset.asgToggle);
+        if (item) {
+          item.completed = cb.checked;
+          renderAssignments();
+          showToast(item.completed ? 'Assignment Completed' : 'Marked Incomplete', `${item.courseCode}: ${item.title}`);
+        }
+      });
+
+      els.assignmentsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-asg-btn]');
+        if (!btn) return;
+        const item = state.assignments.find(a => a.id === btn.dataset.asgBtn);
+        if (item) {
+          item.completed = !item.completed;
+          renderAssignments();
+        }
+      });
+
+      // Student Resources Filters & Preview Modal
+      els.resSearchInput.addEventListener('input', (e) => {
+        state.resourceSearch = e.target.value;
+        renderResources();
+      });
+
+      els.resourceCatChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.resourceCat = chip.dataset.rescat;
+          els.resourceCatChips.forEach(c => c.classList.toggle('active', c === chip));
+          renderResources();
+        });
+      });
+
+      els.resourcesContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-res-open]');
+        if (!btn) return;
+        const r = state.resources.find(item => item.id === btn.dataset.resOpen);
+        if (!r) return;
+
+        els.modalTitle.textContent = r.title;
+        els.modalBody.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-notice">${esc(r.category)}</span>
+            <span class="badge badge-dept">${esc(r.department)}</span>
+            <span class="badge badge-course">${esc(r.fileType)}</span>
+          </div>
+          <p>${esc(r.description)}</p>
+          <div style="background:var(--slate-100);padding:12px;border-radius:10px;font-size:12.5px;">
+            <strong>Verified Repository Record:</strong><br/>
+            Approving Source: ${esc(r.source)}<br/>
+            Date Uploaded: ${esc(r.date)}<br/>
+            Status: Approved for Faculty of Social Sciences Students
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+            <button type="button" id="modalDownloadSimBtn" class="btn-teal">Download Copy (${esc(r.fileType)})</button>
+          </div>
+        `;
+        els.resourceModal.classList.remove('hidden');
+
+        document.getElementById('modalDownloadSimBtn').addEventListener('click', () => {
+          els.resourceModal.classList.add('hidden');
+          showToast('Download Started', `${r.title} (${r.fileType})`);
+        });
+      });
+
+      els.closeModalBtn.addEventListener('click', () => els.resourceModal.classList.add('hidden'));
+      els.resourceModal.addEventListener('click', (e) => {
+        if (e.target === els.resourceModal) els.resourceModal.classList.add('hidden');
+      });
+
+      // Authorized Publisher Portal Live Preview & Submission
+      [els.pubActivityType, els.pubDepartment, els.pubApprover, els.pubSubTag, els.pubCourse, els.pubMetaInfo, els.pubTitle, els.pubDetails].forEach(el => {
+        el.addEventListener('input', renderPublisherPreview);
+        el.addEventListener('change', renderPublisherPreview);
+      });
+
+      els.publisherForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = els.pubActivityType.value;
+        const dept = els.pubDepartment.value;
+        const source = els.pubApprover.value.trim();
+        const subTag = els.pubSubTag.value.trim();
+        const course = els.pubCourse.value.trim() || 'GEN 100';
+        const meta = els.pubMetaInfo.value.trim() || 'Faculty Complex';
+        const title = els.pubTitle.value.trim();
+        const details = els.pubDetails.value.trim();
+        const dateStr = 'Dec 5, 2026 • Just now';
+
+        if (type === 'announcements') {
+          state.announcements.unshift({
+            id: 'ann-' + Date.now(),
+            title,
+            category: ['Timetable Update', 'Deadline Reminder', 'General Notice'].includes(subTag) ? subTag : 'General Notice',
+            department: dept,
+            courseCode: course,
+            timeTag: meta,
+            body: details,
+            date: dateStr,
+            source,
+            read: false,
+            pinned: false
+          });
+        } else if (type === 'timetable') {
+          const validDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+          const day = validDays.find(d => d.toLowerCase() === subTag.toLowerCase()) || 'Monday';
+          state.timetable.unshift({
+            id: 'tt-' + Date.now(),
+            day,
+            time: meta,
+            courseCode: course,
+            courseTitle: title,
+            department: dept,
+            venue: details,
+            venueChanged: 'Newly Published Update',
+            lecturer: source,
+            source,
+            date: 'Dec 5, 2026'
+          });
+        } else if (type === 'assignments') {
+          state.assignments.unshift({
+            id: 'asg-' + Date.now(),
+            courseCode: course,
+            title,
+            department: dept,
+            dueText: meta,
+            urgency: subTag.toLowerCase().includes('due') ? 'Due Soon' : 'Upcoming',
+            instructions: details,
+            source,
+            date: 'Dec 5, 2026',
+            completed: false
+          });
+        } else if (type === 'resources') {
+          state.resources.unshift({
+            id: 'res-' + Date.now(),
+            category: ['Course Outline', 'Past Questions', 'Handbook & Guide', 'Dept Contact'].includes(subTag) ? subTag : 'Course Outline',
+            fileType: meta || 'PDF • 1.2 MB',
+            title,
+            department: dept,
+            description: details,
+            source,
+            date: 'Dec 5, 2026',
+            actionLabel: 'View Resource'
+          });
+        }
+
+        // Also log a verified alert in Announcements if published to another tab so notifications update
+        if (type !== 'announcements') {
+          state.announcements.unshift({
+            id: 'ann-' + Date.now() + '-alert',
+            title: `[New ${type.toUpperCase()}] ${title}`,
+            category: 'General Notice',
+            department: dept,
+            courseCode: course,
+            timeTag: meta,
+            body: details,
+            date: dateStr,
+            source,
+            read: false,
+            pinned: false
+          });
+        }
+
+        els.pubTitle.value = '';
+        els.pubDetails.value = '';
+        renderAll();
+        switchActivity(type);
+        showToast('Published & Students Notified!', `Added to ${type.toUpperCase()} for ${dept}.`);
+      });
+
+      // Initial Render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
